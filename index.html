@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="robots" content="noindex, nofollow">
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+    <meta http-equiv="Pragma" content="no-cache">
+    <meta http-equiv="Expires" content="0">
+    <title>계산기 위젯 v2</title>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        html, body {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif;
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: #ffffff;
+        }
+
+        body {
+            font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, system-ui, Roboto, 'Helvetica Neue', 'Segoe UI', sans-serif;
+            background-color: #ffffff;
+            display: flex;
+            align-items: stretch;
+        }
+
+        #calculator-container {
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            background-color: #ffffff;
+            position: relative;
+            box-sizing: border-box;
+        }
+
+        .display {
+            background-color: #FEECEF;
+            padding: 0 3.8%;
+            padding-bottom: 5.6%;
+            margin: 0 3.8%;
+            text-align: right;
+            flex: 0 0 28.6%;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+            position: relative;
+            border-radius: 15px 15px 0 0;
+            box-sizing: border-box;
+        }
+
+        .result {
+            font-size: min(14vw, 112px);
+            line-height: 1;
+            font-weight: 600;
+            color: #161616;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            margin-bottom: 2.4%;
+            text-align: right;
+        }
+
+        .operation {
+            font-size: min(6.2vw, 49px);
+            font-weight: 400;
+            color: #161616;
+            line-height: 1.2;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            text-align: right;
+            font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+        }
+
+        .buttons {
+            flex: 1;
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            grid-template-rows: repeat(5, 1fr);
+            gap: 3.8%;
+            padding: 3.8%;
+            padding-top: 4.8%;
+            padding-bottom: 4.8%;
+            margin: 0 3.8%;
+            margin-bottom: 22px;
+            min-height: 0;
+            background-color: #FFFAFB;
+            position: relative;
+            border-radius: 0 0 15px 15px;
+            box-shadow: 0 18px 0 #ffebed;
+        }
+
+        button {
+            background-color: #FFEDEE;
+            border: none;
+            border-radius: 10px;
+            font-size: min(5.5vw, 44px);
+            font-weight: 700;
+            color: black;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 0 #FDE1E5;
+            transition: all 0.1s ease;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            position: relative;
+            transform: translateY(-4px);
+        }
+
+        .number {
+            background-color: white;
+            color: black;
+            box-shadow: 0 4px 0 #EFF1F5;
+        }
+
+        .number:active {
+            background-color: #F5F5F5;
+            transform: translateY(0);
+            box-shadow: none;
+        }
+
+        .operator:active {
+            background-color: #FFE3E5;
+            transform: translateY(0);
+            box-shadow: none;
+        }
+
+        /* Special button styles */
+        .multiply {
+            font-size: min(6.6vw, 53px);
+        }
+        
+        .plus {
+            font-size: min(7.7vw, 62px);
+        }
+        
+        .divide {
+            font-size: min(5.5vw, 44px);
+        }
+        
+        .minus {
+            font-size: min(5.5vw, 44px);
+        }
+        
+        .percent, .ce, .c {
+            font-size: min(5.5vw, 44px);
+        }
+
+        .backspace {
+            font-size: min(4.4vw, 35px);
+        }
+        
+        .equals {
+            font-size: min(5.5vw, 44px);
+        }
+        
+        .dot {
+            font-size: min(2.75vw, 22px);
+            padding-bottom: 10%;
+        }
+    </style>
+</head>
+<body>
+    <div id="calculator-container">
+        <div class="display">
+            <div class="result" id="result">0</div>
+            <div class="operation" id="operation"></div>
+        </div>
+        <div class="buttons">
+            <button class="operator percent" onclick="percentage()">%</button>
+            <button class="operator ce" onclick="clearEntry()">CE</button>
+            <button class="operator c" onclick="clearAll()">C</button>
+            <button class="operator divide" onclick="appendOperator('÷')">÷</button>
+            
+            <button class="number" onclick="appendNumber('7')">7</button>
+            <button class="number" onclick="appendNumber('8')">8</button>
+            <button class="number" onclick="appendNumber('9')">9</button>
+            <button class="operator multiply" onclick="appendOperator('×')">×</button>
+            
+            <button class="number" onclick="appendNumber('4')">4</button>
+            <button class="number" onclick="appendNumber('5')">5</button>
+            <button class="number" onclick="appendNumber('6')">6</button>
+            <button class="operator minus" onclick="appendOperator('-')">−</button>
+            
+            <button class="number" onclick="appendNumber('1')">1</button>
+            <button class="number" onclick="appendNumber('2')">2</button>
+            <button class="number" onclick="appendNumber('3')">3</button>
+            <button class="operator plus" onclick="appendOperator('+')">+</button>
+            
+            <button class="number dot" onclick="appendNumber('.')">•</button>
+            <button class="number" onclick="appendNumber('0')">0</button>
+            <button class="operator backspace" onclick="backspace()">⌫</button>
+            <button class="operator equals" onclick="calculate()">=</button>
+        </div>
+    </div>
+
+    <script>
+        // 계산기 로직
+        let currentInput = '';
+        let expression = '';
+        let result = '0';
+        let lastOperator = '';
+        let isNewNumber = true;
+
+        function updateDisplay() {
+            document.getElementById('result').textContent = result;
+            document.getElementById('operation').textContent = expression || '';
+        }
+
+        function appendNumber(num) {
+            if (isNewNumber && num !== '.') {
+                currentInput = '';
+                isNewNumber = false;
+            }
+            
+            if (num === '.' && currentInput.includes('.')) return;
+            if (currentInput === '' && num === '.') currentInput = '0';
+            
+            currentInput += num;
+            result = currentInput;
+            updateDisplay();
+        }
+
+        function appendOperator(op) {
+            if (currentInput !== '') {
+                if (expression !== '' && !isNewNumber) {
+                    calculate(false);
+                }
+                expression = result + op;
+                lastOperator = op;
+                currentInput = '';
+                isNewNumber = true;
+                updateDisplay();
+            } else if (expression !== '') {
+                expression = expression.slice(0, -1) + op;
+                lastOperator = op;
+                updateDisplay();
+            }
+        }
+
+        function calculate(showResult = true) {
+            if (expression === '' || currentInput === '') return;
+            
+            let fullExpression = expression + currentInput;
+            let calcExpression = fullExpression
+                .replace(/×/g, '*')
+                .replace(/÷/g, '/')
+                .replace(/−/g, '-');
+            
+            try {
+                let calcResult = eval(calcExpression);
+                result = Math.round(calcResult * 100000000) / 100000000;
+                result = result.toString();
+                
+                if (showResult) {
+                    expression = fullExpression;
+                    currentInput = result;
+                    isNewNumber = true;
+                } else {
+                    currentInput = result;
+                    expression = result + lastOperator;
+                }
+                
+                updateDisplay();
+            } catch (e) {
+                result = 'Error';
+                updateDisplay();
+            }
+        }
+
+        function clearAll() {
+            currentInput = '';
+            expression = '';
+            result = '0';
+            lastOperator = '';
+            isNewNumber = true;
+            updateDisplay();
+        }
+
+        function clearEntry() {
+            currentInput = '';
+            result = '0';
+            isNewNumber = true;
+            updateDisplay();
+        }
+
+        function backspace() {
+            if (currentInput !== '') {
+                currentInput = currentInput.slice(0, -1);
+                if (currentInput === '') {
+                    result = '0';
+                } else {
+                    result = currentInput;
+                }
+                updateDisplay();
+            }
+        }
+
+        function percentage() {
+            if (currentInput !== '') {
+                currentInput = (parseFloat(currentInput) / 100).toString();
+                result = currentInput;
+                updateDisplay();
+            }
+        }
+
+        updateDisplay();
+    </script>
+</body>
+</html>
